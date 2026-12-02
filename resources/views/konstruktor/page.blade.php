@@ -1462,7 +1462,7 @@ function obSteps(){const st=[
 let obI=0;
 function obOpen(){obI=0;if($("obKb"))$("obKb").src="/img/bars/main.webp";$("ob").hidden=false;document.body.classList.add("obopen");document.body.style.overflow="hidden";obRender();}
 function obClose(){$("ob").hidden=true;document.body.classList.remove("obopen");document.body.classList.remove("edit");document.body.style.overflow="";}
-const OB_SAY={place:"Можно и дома — я подстрою программу 🏠",name:"Привет! Я Гиря. Давай знакомиться 👋",sex:"Чтобы правильно посчитать калории",age:"Обещаю никому не говорить 🤫",height:"Выпрямись! Без обмана 😄",weight:"Это просто точка старта",goal:"Самый важный вопрос!",fl:"Не спеши — так результат останется",level:"Честно — от этого зависят веса",days:"Отдых между тренировками тоже работа",injs:"Береги себя — подберу упражнения",cyc:"Подстрою нагрузку под самочувствие"};
+const OB_SAY={place:"Можно и дома — я подстрою программу 🏠",name:"Привет! Я Барс. Давай знакомиться 👋",sex:"Чтобы правильно посчитать калории",age:"Обещаю никому не говорить 🤫",height:"Выпрямись! Без обмана 😄",weight:"Это просто точка старта",goal:"Самый важный вопрос!",fl:"Не спеши — так результат останется",level:"Честно — от этого зависят веса",days:"Отдых между тренировками тоже работа",injs:"Береги себя — подберу упражнения",cyc:"Подстрою нагрузку под самочувствие"};
 let kbT=null;["wink","cool"].forEach(n=>{const i=new Image();i.src=`/img/bars/${n}.webp`;});
 function kbJump(cls){const k=$("obKb");if(!k)return;k.classList.remove("jump","flex");void k.offsetWidth;k.classList.add(cls||"jump");
  clearTimeout(kbT);k.src=cls==="flex"?"/img/bars/cool.webp":"/img/bars/wink.webp";if(cls!=="flex")kbT=setTimeout(()=>{k.src="/img/bars/main.webp";},900);}
