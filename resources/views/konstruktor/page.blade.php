@@ -683,8 +683,8 @@ const TPL={"Жиросжигание":[
  [["Тяга верхнего блока","Подтягивания в гравитроне","Подтягивания с весом","",""],
   ["Тяга гантели одной рукой","Тяга штанги в наклоне","Тяга Т-грифа","",""],
   ["Жим ногами","Выпады с гантелями","Шагающие выпады с гантелями","",""],
-  ["Молотковые сгибания + разгибания рук в блоке","Молотковые сгибания + отжимания на брусьях в гравитроне","Молотковые сгибания + отжимания на брусьях","",""],
   ["Жим в тренажёре от груди","Жим гантелей на наклонной","Жим штанги на наклонной","","bp"],
+  ["Молотковые сгибания + разгибания рук в блоке","Молотковые сгибания + отжимания на брусьях в гравитроне","Молотковые сгибания + отжимания на брусьях","",""],
   ["Махи гантелями в стороны","Махи гантелями в стороны","Махи гантелями в стороны","",""],
   ["Боковая планка","«Мёртвый жук»","Паллоф-пресс в блоке","",""]]],
 "Сила":[
@@ -1424,7 +1424,7 @@ async function buildXLSX(){const X=await loadExcel();const wb=new X.Workbook();c
  xs.getRow(2).height=30;
  return await wb.xlsx.writeBuffer();}
 const PAT_F=[["hip","knee","hip","hpull","vpull","hpush","core"],["hip","knee","hip","hpull","vpull","vpush","core"],["hip","knee","hip","hpull","vpull","hpush","core"]];
-const PAT_M=[["knee","hip","hpush","vpush","vpull","hpull","core"],["hpush","vpush","vpull","hpull","knee","arms","core"],["vpull","hpull","knee","arms","hpush","vpush","core"]];
+const PAT_M=[["knee","hip","hpush","vpush","vpull","hpull","core"],["hpush","vpush","vpull","hpull","knee","arms","core"],["vpull","hpull","knee","hpush","arms","vpush","core"]];
 const patSet=()=>isF()?PAT_F:(S.goal==="Набор массы"&&!isHome())?PAT_M:PAT;
 const PAT=[["knee","hip","hpush","vpush","vpull","hpull","core"],["hpush","vpush","vpull","hpull","knee","hip","core"],["vpull","hpull","knee","hip","hpush","vpush","core"]];
 const PAT_ORDER=["knee","hip","hpush","vpush","vpull","hpull","delts","arms","core"];

@@ -1031,3 +1031,5 @@
 [2026-12-02 19:15:46] testing.WARNING: Telegram getChatMember unavailable: 502  
 [2026-12-02 19:17:08] testing.WARNING: Telegram getChatMember unavailable: 502  
 [2026-12-02 19:19:30] testing.WARNING: Telegram getChatMember unavailable: 502  
+[2026-12-02 19:31:17] testing.WARNING: Telegram getChatMember unavailable: 502  
+[2026-12-02 19:31:24] testing.WARNING: Telegram getChatMember unavailable: 502  
