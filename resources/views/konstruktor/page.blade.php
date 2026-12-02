@@ -261,7 +261,7 @@ details.howto>summary{cursor:pointer;font-weight:700;color:var(--accent)}details
 .ob-skip{background:none;border:0;color:var(--muted);font:13px var(--f-body);text-decoration:underline;cursor:pointer;justify-self:center}
 
 .ob-hero{display:flex;align-items:center;gap:12px;min-height:124px}
-.kb{width:124px;height:124px;flex:none;animation:kbIdle 2.4s ease-in-out infinite;transform-origin:50% 90%}
+.kb{width:96px;height:96px;border-radius:50%;object-fit:cover;box-shadow:0 4px 14px rgba(0,0,0,.18);flex:none;animation:kbIdle 2.4s ease-in-out infinite;transform-origin:50% 90%}
 .kb .kb-eyes{animation:kbBlink 4s infinite;transform-origin:70px 42px}
 .kb.jump{animation:kbJump .5s ease-out}
 .kb.flex{animation:kbJump .5s ease-out}.kb.flex .kb-arm-l{animation:kbFlexL .9s ease-in-out 2;transform-origin:50px 78px}.kb.flex .kb-arm-r{animation:kbFlexR .9s ease-in-out 2;transform-origin:90px 78px}
@@ -1460,10 +1460,12 @@ function obSteps(){const st=[
  if($("sex").value==="f")st.push({k:"cyc",q:"Подстроить тренировки под цикл?",t:"cyc"});
  return st;}
 let obI=0;
-function obOpen(){obI=0;$("ob").hidden=false;document.body.classList.add("obopen");document.body.style.overflow="hidden";obRender();}
+function obOpen(){obI=0;if($("obKb"))$("obKb").src="/img/bars/main.jpg";$("ob").hidden=false;document.body.classList.add("obopen");document.body.style.overflow="hidden";obRender();}
 function obClose(){$("ob").hidden=true;document.body.classList.remove("obopen");document.body.classList.remove("edit");document.body.style.overflow="";}
 const OB_SAY={place:"Можно и дома — я подстрою программу 🏠",name:"Привет! Я Гиря. Давай знакомиться 👋",sex:"Чтобы правильно посчитать калории",age:"Обещаю никому не говорить 🤫",height:"Выпрямись! Без обмана 😄",weight:"Это просто точка старта",goal:"Самый важный вопрос!",fl:"Не спеши — так результат останется",level:"Честно — от этого зависят веса",days:"Отдых между тренировками тоже работа",injs:"Береги себя — подберу упражнения",cyc:"Подстрою нагрузку под самочувствие"};
-function kbJump(cls){const k=$("obKb");if(!k)return;k.classList.remove("jump","flex");void k.offsetWidth;k.classList.add(cls||"jump");}
+let kbT=null;["wink","cool"].forEach(n=>{const i=new Image();i.src=`/img/bars/${n}.jpg`;});
+function kbJump(cls){const k=$("obKb");if(!k)return;k.classList.remove("jump","flex");void k.offsetWidth;k.classList.add(cls||"jump");
+ clearTimeout(kbT);k.src=cls==="flex"?"/img/bars/cool.jpg":"/img/bars/wink.jpg";if(cls!=="flex")kbT=setTimeout(()=>{k.src="/img/bars/main.jpg";},900);}
 function obRender(){const st=obSteps(),s=st[obI],b=$("obBody");$("obSay").textContent=OB_SAY[s.k]||"";
  $("obBar").style.width=((obI+1)/st.length*100)+"%";$("obStep").textContent=`Вопрос ${obI+1} из ${st.length}`;$("obBack").style.visibility=obI?"visible":"hidden";
  $("obNext").textContent=obI===st.length-1?"Собрать программу":"Далее";
@@ -1502,29 +1504,7 @@ async function obNext(){const st=obSteps(),s=st[obI],v=$("obV"),err=t=>{const e=
  $("weekInfo").scrollIntoView({behavior:"smooth",block:"start"});}
 document.body.insertAdjacentHTML("beforeend",`<div class="ob" id="ob" hidden role="dialog" aria-modal="true" aria-label="Анкета">
  <div class="ob-card"><div class="ob-step" id="obStep"></div><div class="ob-prog"><i id="obBar"></i></div>
- <div class="ob-hero"><svg id="obKb" class="kb" viewBox="0 0 140 140" aria-hidden="true">
-  <ellipse cx="70" cy="134" rx="34" ry="4.5" fill="#000" opacity=".18"/>
-  <path d="M90 120 Q122 122 124 100 Q125 88 115 90" fill="none" stroke="#3A3346" stroke-width="12" stroke-linecap="round"/>
-  <path d="M90 120 Q122 122 124 100 Q125 88 115 90" fill="none" stroke="#E9E6EF" stroke-width="7" stroke-linecap="round"/>
-  <circle cx="122" cy="104" r="2.3" fill="#3A3346"/><circle cx="112" cy="118" r="2.3" fill="#3A3346"/>
-  <path d="M55 110 L53 128 Q53 132 58 132 L65 132 L67 112 Z" fill="#E9E6EF" stroke="#3A3346" stroke-width="2.5" stroke-linejoin="round"/>
-  <path d="M85 110 L87 128 Q87 132 82 132 L75 132 L73 112 Z" fill="#E9E6EF" stroke="#3A3346" stroke-width="2.5" stroke-linejoin="round"/>
-  <path d="M44 82 Q44 72 56 70 L84 70 Q96 72 96 82 L88 112 Q70 119 52 112 Z" fill="#E9E6EF" stroke="#3A3346" stroke-width="2.5" stroke-linejoin="round"/>
-  <path d="M58 76 Q64 84 70 78 Q76 84 82 76" fill="none" stroke="#3A3346" stroke-width="2" stroke-linecap="round"/>
-  <path d="M64 91 H76 M64 99 H76 M70 88 V104" stroke="#C9C3D6" stroke-width="2.4" stroke-linecap="round"/>
-  <circle cx="51" cy="96" r="2.2" fill="#3A3346"/><circle cx="89" cy="94" r="2.2" fill="#3A3346"/>
-  <g class="kb-arm kb-arm-l"><path d="M52 78 Q36 82 33 70" fill="none" stroke="#3A3346" stroke-width="16" stroke-linecap="round"/><path d="M33 70 L32 60" stroke="#3A3346" stroke-width="13" stroke-linecap="round"/><path d="M52 78 Q36 82 33 70" fill="none" stroke="#E9E6EF" stroke-width="11" stroke-linecap="round"/><path d="M33 70 L32 60" stroke="#E9E6EF" stroke-width="8" stroke-linecap="round"/><path d="M36 72 Q40 66 46 72" fill="none" stroke="#3A3346" stroke-width="2" stroke-linecap="round"/><circle cx="32" cy="56" r="6.5" fill="#FFFFFF" stroke="#3A3346" stroke-width="2.5"/></g>
-  <g class="kb-arm kb-arm-r"><path d="M88 78 Q104 82 107 70" fill="none" stroke="#3A3346" stroke-width="16" stroke-linecap="round"/><path d="M107 70 L108 60" stroke="#3A3346" stroke-width="13" stroke-linecap="round"/><path d="M88 78 Q104 82 107 70" fill="none" stroke="#E9E6EF" stroke-width="11" stroke-linecap="round"/><path d="M107 70 L108 60" stroke="#E9E6EF" stroke-width="8" stroke-linecap="round"/><path d="M104 72 Q100 66 94 72" fill="none" stroke="#3A3346" stroke-width="2" stroke-linecap="round"/><circle cx="108" cy="56" r="6.5" fill="#FFFFFF" stroke="#3A3346" stroke-width="2.5"/></g>
-  <circle cx="47" cy="20" r="9" fill="#E9E6EF" stroke="#3A3346" stroke-width="2.5"/><circle cx="47" cy="21" r="4.5" fill="#FFB3C1"/>
-  <circle cx="93" cy="20" r="9" fill="#E9E6EF" stroke="#3A3346" stroke-width="2.5"/><circle cx="93" cy="21" r="4.5" fill="#FFB3C1"/>
-  <ellipse cx="70" cy="44" rx="30" ry="27" fill="#E9E6EF" stroke="#3A3346" stroke-width="2.5"/>
-  <circle cx="60" cy="23" r="2.4" fill="#3A3346"/><circle cx="72" cy="21" r="2" fill="#3A3346"/><circle cx="83" cy="25" r="2.4" fill="#3A3346"/><circle cx="45" cy="42" r="2" fill="#3A3346"/><circle cx="95" cy="42" r="2" fill="#3A3346"/>
-  <g class="kb-eyes"><ellipse cx="58" cy="42" rx="6.5" ry="7.5" fill="#2E7D6B"/><ellipse cx="82" cy="42" rx="6.5" ry="7.5" fill="#2E7D6B"/><circle cx="58" cy="43" r="3.2" fill="#3A3346"/><circle cx="82" cy="43" r="3.2" fill="#3A3346"/><circle cx="60.5" cy="39.5" r="2" fill="#fff"/><circle cx="84.5" cy="39.5" r="2" fill="#fff"/></g>
-  <ellipse cx="70" cy="58" rx="12" ry="9" fill="#FFFFFF"/>
-  <path d="M66 52 Q70 50 74 52 Q72 56 70 56 Q68 56 66 52 Z" fill="#FF8FA3"/>
-  <path class="kb-mouth" d="M63 59 Q66.5 64 70 59 Q73.5 64 77 59" fill="none" stroke="#3A3346" stroke-width="2.2" stroke-linecap="round"/>
-  <ellipse cx="49" cy="53" rx="4.5" ry="2.6" fill="#FF8FA3" opacity=".6"/><ellipse cx="91" cy="53" rx="4.5" ry="2.6" fill="#FF8FA3" opacity=".6"/>
- </svg><div class="ob-say" id="obSay"></div></div>
+ <div class="ob-hero"><img id="obKb" class="kb" src="/img/bars/main.jpg" alt="" width="96" height="96"><div class="ob-say" id="obSay"></div></div>
  <div id="obBody" class="ob-body"></div>
  <div class="ob-nav"><button type="button" class="ob-back" id="obBack">Назад</button><button type="button" class="ob-next" id="obNext">Далее</button></div></div></div>`);
 $("ob").addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b)return;ev.stopPropagation();
