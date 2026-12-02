@@ -261,7 +261,7 @@ details.howto>summary{cursor:pointer;font-weight:700;color:var(--accent)}details
 .ob-skip{background:none;border:0;color:var(--muted);font:13px var(--f-body);text-decoration:underline;cursor:pointer;justify-self:center}
 
 .ob-hero{display:flex;align-items:center;gap:12px;min-height:124px}
-.kb{width:96px;height:96px;border-radius:50%;object-fit:cover;box-shadow:0 4px 14px rgba(0,0,0,.18);flex:none;animation:kbIdle 2.4s ease-in-out infinite;transform-origin:50% 90%}
+.kb{width:104px;height:104px;object-fit:contain;filter:drop-shadow(0 3px 6px rgba(0,0,0,.18));flex:none;animation:kbIdle 2.4s ease-in-out infinite;transform-origin:50% 90%}
 .kb .kb-eyes{animation:kbBlink 4s infinite;transform-origin:70px 42px}
 .kb.jump{animation:kbJump .5s ease-out}
 .kb.flex{animation:kbJump .5s ease-out}.kb.flex .kb-arm-l{animation:kbFlexL .9s ease-in-out 2;transform-origin:50px 78px}.kb.flex .kb-arm-r{animation:kbFlexR .9s ease-in-out 2;transform-origin:90px 78px}
@@ -1460,12 +1460,12 @@ function obSteps(){const st=[
  if($("sex").value==="f")st.push({k:"cyc",q:"Подстроить тренировки под цикл?",t:"cyc"});
  return st;}
 let obI=0;
-function obOpen(){obI=0;if($("obKb"))$("obKb").src="/img/bars/main.jpg";$("ob").hidden=false;document.body.classList.add("obopen");document.body.style.overflow="hidden";obRender();}
+function obOpen(){obI=0;if($("obKb"))$("obKb").src="/img/bars/main.webp";$("ob").hidden=false;document.body.classList.add("obopen");document.body.style.overflow="hidden";obRender();}
 function obClose(){$("ob").hidden=true;document.body.classList.remove("obopen");document.body.classList.remove("edit");document.body.style.overflow="";}
 const OB_SAY={place:"Можно и дома — я подстрою программу 🏠",name:"Привет! Я Гиря. Давай знакомиться 👋",sex:"Чтобы правильно посчитать калории",age:"Обещаю никому не говорить 🤫",height:"Выпрямись! Без обмана 😄",weight:"Это просто точка старта",goal:"Самый важный вопрос!",fl:"Не спеши — так результат останется",level:"Честно — от этого зависят веса",days:"Отдых между тренировками тоже работа",injs:"Береги себя — подберу упражнения",cyc:"Подстрою нагрузку под самочувствие"};
-let kbT=null;["wink","cool"].forEach(n=>{const i=new Image();i.src=`/img/bars/${n}.jpg`;});
+let kbT=null;["wink","cool"].forEach(n=>{const i=new Image();i.src=`/img/bars/${n}.webp`;});
 function kbJump(cls){const k=$("obKb");if(!k)return;k.classList.remove("jump","flex");void k.offsetWidth;k.classList.add(cls||"jump");
- clearTimeout(kbT);k.src=cls==="flex"?"/img/bars/cool.jpg":"/img/bars/wink.jpg";if(cls!=="flex")kbT=setTimeout(()=>{k.src="/img/bars/main.jpg";},900);}
+ clearTimeout(kbT);k.src=cls==="flex"?"/img/bars/cool.webp":"/img/bars/wink.webp";if(cls!=="flex")kbT=setTimeout(()=>{k.src="/img/bars/main.webp";},900);}
 function obRender(){const st=obSteps(),s=st[obI],b=$("obBody");$("obSay").textContent=OB_SAY[s.k]||"";
  $("obBar").style.width=((obI+1)/st.length*100)+"%";$("obStep").textContent=`Вопрос ${obI+1} из ${st.length}`;$("obBack").style.visibility=obI?"visible":"hidden";
  $("obNext").textContent=obI===st.length-1?"Собрать программу":"Далее";
@@ -1504,7 +1504,7 @@ async function obNext(){const st=obSteps(),s=st[obI],v=$("obV"),err=t=>{const e=
  $("weekInfo").scrollIntoView({behavior:"smooth",block:"start"});}
 document.body.insertAdjacentHTML("beforeend",`<div class="ob" id="ob" hidden role="dialog" aria-modal="true" aria-label="Анкета">
  <div class="ob-card"><div class="ob-step" id="obStep"></div><div class="ob-prog"><i id="obBar"></i></div>
- <div class="ob-hero"><img id="obKb" class="kb" src="/img/bars/main.jpg" alt="" width="96" height="96"><div class="ob-say" id="obSay"></div></div>
+ <div class="ob-hero"><img id="obKb" class="kb" src="/img/bars/main.webp" alt="" width="104" height="104"><div class="ob-say" id="obSay"></div></div>
  <div id="obBody" class="ob-body"></div>
  <div class="ob-nav"><button type="button" class="ob-back" id="obBack">Назад</button><button type="button" class="ob-next" id="obNext">Далее</button></div></div></div>`);
 $("ob").addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b)return;ev.stopPropagation();
