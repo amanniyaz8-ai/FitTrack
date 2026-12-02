@@ -1017,7 +1017,7 @@ function scheme(e){const lu=lowUp(e.reps);
 // Бесплатный доступ: без оплаты открыта только 1-я неделя.
 const FREE=()=>!!(API&&API.paid===false),locked=W=>FREE()&&W>0;
 function payBox(){const tg=window.Telegram?.WebApp;return`<div class="lockov"><div class="lockcard"><b>🔒 Ещё 11 недель уже готовы под тебя</b>
- <p>Веса растут каждую неделю, разгрузки, 3 блока — всё по твоим записям.</p>
+ <p>Веса растут каждую неделю, разгрузки, 3 блока — всё по твоим записям. Плюс видеокурс «Сам себе тренер».</p>
  <a class="btn" id="payBtn" href="${esc(API.payUrl||"#")}" target="_blank" rel="noopener">Открыть всё — ${esc(API.price||"")}</a>
  <p class="hint">${esc(API.priceLine||"")}</p>
  <p class="hint"><b>В Kaspi впиши сумму ${esc(API.price||"")}</b></p>

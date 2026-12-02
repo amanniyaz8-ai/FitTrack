@@ -68,7 +68,7 @@ class KonstruktorAccessTest extends TestCase
         $this->hook($this->msg(555, ['text' => '/start plan']))->assertNoContent();
 
         $m = $this->sent('sendMessage')[0];
-        $this->assertStringContainsString('Первая неделя — бесплатно', $m['text']);
+        $this->assertStringContainsString('Сам себе тренер', $m['text']);
         $this->assertStringContainsString('9 990 ₸', $m['text']);
         $this->assertStringNotContainsString('15 990', $m['text']);
         $urls = array_column($this->buttons($m), 'url');
