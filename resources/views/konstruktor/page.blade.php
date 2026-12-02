@@ -114,6 +114,13 @@ details.kbox>summary h2::after{content:" ▸";opacity:.6}details.kbox[open]>summ
 .plate{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-family:var(--f-data);font-weight:800;font-size:13px;color:#fff;border:3px solid rgba(0,0,0,.18)}
 .plate.y{color:#1A1F29}
 .exname{font-weight:800;font-size:17px;line-height:1.25}
+.ssbox{grid-column:1/-1;border:2px dashed color-mix(in srgb,var(--accent) 55%,transparent);border-radius:14px;padding:10px 10px 4px;margin-top:8px;position:relative}
+.sstag{position:absolute;top:-11px;left:12px;background:var(--accent);color:var(--accent-fg);font:800 11px var(--f-body);letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:999px}
+.ssh{font-weight:700;font-size:15px;margin:8px 0 6px}
+.finbtn{display:block;width:100%;margin:14px 0 4px;padding:16px;border:0;border-radius:14px;background:var(--accent);color:var(--accent-fg);font:800 17px var(--f-body);cursor:pointer}
+.finbtn.fin{background:var(--sunk);color:var(--muted);cursor:default}
+.fintoast{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom,0px));transform:translate(-50%,160%);z-index:60;display:flex;align-items:center;gap:12px;width:min(420px,calc(100% - 24px));box-sizing:border-box;background:var(--surface);color:var(--fg);border:2px solid var(--accent);border-radius:18px;padding:10px 16px 10px 10px;box-shadow:0 12px 40px rgba(0,0,0,.3);transition:transform .35s cubic-bezier(.2,1.3,.4,1)}
+.fintoast.on{transform:translate(-50%,0)}.fintoast img{width:72px;height:72px;object-fit:contain;flex:none}.fintoast b{display:block;font-size:17px;line-height:1.25}.fintoast span{font-size:14px;color:var(--muted)}
 select.expick{appearance:none;-webkit-appearance:none;background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23888' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 4px center;color:inherit;border:0;border-bottom:1px dashed color-mix(in srgb,var(--fg) 40%,transparent);padding:0 22px 2px 0;font-family:inherit;max-width:100%;cursor:pointer;white-space:normal}
 select.expick option{color:#111;font-weight:500}
 .exmeta{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;color:var(--muted);margin-top:4px}
@@ -880,6 +887,7 @@ function homeRow(W,t,s,i){
  return e;}
 function injWord(){const w={lumbar:"пояснице",knee:"колену",shoulder:"плечу"};const a=INJ_ORDER.filter(k=>S.injs.includes(k)).map(k=>w[k]).filter(Boolean);return a.length?a.join(" и "):"суставам";}
 function exRow(W,t,s,i){
+ if(s>=10){const e=exRow(W,t,s-10,i),pr=e.name.split(" + ");e.name=pr[1]?pr[1][0].toUpperCase()+pr[1].slice(1):e.name;e.half=2;return e;}
  if(isHome())return homeRow(W,t,s,i);
  const g=S.goal,lv=S.level,li=LEVELS.indexOf(lv),fat=g==="Жиросжигание",m=Math.floor(W/4)+1,w=W%4;
  const role=(fat?FLR:HYR)[s],block=(fat?FLB:HYB)[s],tp=tplSet()[t][s];
@@ -941,7 +949,8 @@ function setVals(W,i,s,e){const L=S.log[lk(W,i,s)]||{},arr=L.sets||[],lo=lowUp(e
  for(let k=0;k<e.sets;k++){const c=arr[k]||{};let w=parseFloat(c.w),r=parseFloat(c.r);if(w>0)last=w;else if(r>0)w=last;
   if(w>0&&!(r>0))r=lo;out.push(w>0&&r>0?{w,r}:null);}return out;}
 function exTon(W,i,s,e){return setVals(W,i,s,e).reduce((a,v)=>a+(v?v.w*v.r:0),0);}
-function sessTon(W,i){const t=tplOf(W,i);let x=0;for(let s=0;s<7;s++)x+=exTon(W,i,s,exRow(W,t,s,i));return x;}
+const isSS=e=>!isHome()&&/ \+ /.test(e.name)&&lowUp(e.reps)[1]!==0;
+function sessTon(W,i){const t=tplOf(W,i);let x=0;for(let s=0;s<7;s++){const e=exRow(W,t,s,i);x+=exTon(W,i,s,e);if(isSS(e))x+=exTon(W,i,s+10,exRow(W,t,s+10,i));}return x;}
 function weekTon(W){let x=0;for(let i=0;i<N();i++)x+=sessTon(W,i);return x;}
 function sessDate(W,i){const st=$("start").value;if(!st)return null;const d0=new Date(st+"T00:00:00");if(isNaN(d0))return null;const mon=new Date(d0);mon.setDate(d0.getDate()-((d0.getDay()+6)%7));
  // Первая тренировка — первый выбранный день не раньше даты старта; дальше по кругу (ср, пт, пн, ср…)
@@ -962,7 +971,21 @@ const NOV=()=>S.level==="Новичок";
 const G=(m,f)=>$("sex").value==="f"?f:m;
 // Какие тренировки раскрыты: по умолчанию первая несделанная на неделе; выбор человека запоминается до смены недели
 let openDays=null,openW=-1;
-function dayDone(W,i){for(let s=0;s<7;s++){const L=S.log[lk(W,i,s)];if(L&&(L.done||(L.sets||[]).some(c=>c&&(c.w||c.r))))return true;}return false;}
+const finOf=(W,i)=>!!(S.fin&&S.fin[lk(W,i,"d")]);
+function ordRu(n){return n+"-ю";}
+function finish(i){const W=S.W;S.fin=S.fin||{};const k=lk(W,i,"d");if(S.fin[k])return;S.fin[k]=Date.now();
+ const n=Object.keys(S.fin).length;save();
+ const pr=[`Красавчик! ${G("Сделал","Сделала")} ${ordRu(n)} тренировку 💪`,`Молодец! Уже ${n} ${plural(n,"тренировка","тренировки","тренировок")} позади 🔥`,`Есть ${ordRu(n)} тренировка! Так держать 👊`];
+ let ni=i+1,nW=W;if(ni>=N()){ni=0;nW=W+1;}
+ if(nW<=11&&!locked(nW)){if(nW!==W){S.W=nW;openW=-1;}openDays=new Set([ni]);if(nW===W)openW=W;}
+ renderProgram();renderTimeline();save();
+ let tb=$("finToast");if(!tb){document.body.insertAdjacentHTML("beforeend",`<div id="finToast" class="fintoast" role="status"><img src="/img/bars/cool.webp" alt=""><div><b></b><span></span></div></div>`);tb=$("finToast");tb.addEventListener("click",()=>tb.classList.remove("on"));}
+ tb.querySelector("b").textContent=pr[(n-1)%3];
+ tb.querySelector("span").textContent=nW>11?"Все 12 недель пройдены! Вернись в анкету с новыми данными.":locked(nW)?"Дальше — после оплаты.":`Следующая: тренировка ${ni+1}${nW!==W?`, неделя ${nW+1}`:""}`;
+ tb.classList.remove("on");void tb.offsetWidth;tb.classList.add("on");clearTimeout(finish.t);finish.t=setTimeout(()=>tb.classList.remove("on"),4500);
+ const d=document.querySelector(`details.day[data-i="${ni}"]`);if(d&&nW<=11)setTimeout(()=>d.scrollIntoView({behavior:"smooth",block:"start"}),150);}
+document.addEventListener("click",ev=>{const b=ev.target.closest(".finbtn");if(!b||b.classList.contains("fin"))return;finish(+b.dataset.fin);});
+function dayDone(W,i){if(finOf(W,i))return true;for(let s=0;s<7;s++){const L=S.log[lk(W,i,s)];if(L&&(L.done||(L.sets||[]).some(c=>c&&(c.w||c.r))))return true;}return false;}
 function dayOpen(W,i){if(openW!==W||!openDays){openW=W;let f=0;while(f<N()-1&&dayDone(W,f))f++;openDays=new Set([f]);}return openDays.has(i);}
 document.addEventListener("toggle",ev=>{const d=ev.target;if(!d.classList||!d.classList.contains("day")||!openDays)return;const i=+d.dataset.i;d.open?openDays.add(i):openDays.delete(i);},true);
 function firstTip(W){if(isHome()||W>0||!NOV())return"";
@@ -1048,13 +1071,18 @@ function renderProgram(){
   for(let s=0;s<7;s++){const e=exRow(W,t,s,i),L=S.log[lk(W,i,s)]||{},ton=exTon(W,i,s,e);tot+=ton;
    const [col,cls]=PLATE[e.role],timed=lowUp(e.reps)[1]===0,isPair=false;
    const meta=[`отдых <b>${esc(e.rest)}</b>`];if(e.rpeTxt)meta.push(e.rpeTxt);if(e.tempo&&e.tempo!=="—"){const k=e.tempo;if(!tempos.some(x=>x[0]===k))tempos.push([k,ROLE_WORD[e.role]]);}if(e.rec&&!sugW(W,i,s,e))meta.push(`рабочий вес ≈ <b>${dec(e.rec)} кг</b>`);
-   let body="";
+   const mkBody=(s,e)=>{const L=S.log[lk(W,i,s)]||{},ton=exTon(W,i,s,e);let body="";
    if(timed){body=`<div class="exfoot"><label class="check"><input type="checkbox" id="c_${i}_${s}" data-k="${lk(W,i,s)}" data-f="done" ${L.done?"checked":""}>Сделано</label></div>`;}
    else{const sv=setVals(W,i,s,e);let cells="";const arr=L.sets||[];const sg=sugW(W,i,s,e);let ph=sg?dec(sg):e.rec?dec(e.rec):"";
     for(let k=0;k<e.sets;k++){const c=arr[k]||{};const done=!!sv[k]&&(c.w||c.r);
      cells+=`<div class="set ${done?"done":""}" id="set_${i}_${s}_${k}"><span class="n">${k+1}</span><input aria-label="Подход ${k+1}, вес кг" inputmode="decimal" id="w_${i}_${s}_${k}" data-k="${lk(W,i,s)}" data-set="${k}" data-f="w" value="${esc(c.w??"")}" placeholder="${ph||(W===0&&k===0?"4 кг":"кг")}"><em>×</em><input aria-label="Подход ${k+1}, повторы" inputmode="numeric" id="r_${i}_${s}_${k}" data-k="${lk(W,i,s)}" data-set="${k}" data-f="r" value="${esc(c.r??"")}" placeholder="${lowUp(e.reps)[0]}"></div>`;
      if(c.w)ph=c.w;}
     body=`<div class="sets">${cells}</div><div class="exfoot"><span>${NOV()?"Всего поднято":"Тоннаж"} <button type="button" class="qi" data-q="ton" aria-label="Что это">?</button>: <span class="ton" id="t_${i}_${s}">${ton||!NOV()?fmt(ton)+" кг":"впиши вес"}</span></span>${tip(W,i,s,e)}</div>`;}
+   return body;};
+   let body;
+   if(isSS(e)){const e1=Object.assign({},e,{name:e.name.split(" + ")[0]}),e2=exRow(W,t,s+10,i);tot+=exTon(W,i,s+10,e2);
+    body=`<div class="ssbox"><span class="sstag">${e.noSS?"Два упражнения":"Суперсет"}</span><div class="ssh">1. ${esc(e1.name)}</div>${mkBody(s,e1)}<div class="ssh">2. ${esc(e2.name)}</div>${mkBody(s+10,e2)}</div>`;}
+   else body=mkBody(s,e);
    rows+=`<div class="ex"><span class="plate ${cls}" style="background:${col}">${e.block}</span><div><div class="exrole" style="color:${col}">${ROLE_WORD[e.role]||""}</div>${isHome()||e.name==="Спокойная ходьба или растяжка"?`<div class="exname">${esc(e.name)}</div>`:pickSel(t,s,e.name)}${EX_NOTE[e.name]?`<div class="exnote">${EX_NOTE[e.name]}</div>`:/ \+ /.test(e.name)?e.noSS?`<div class="exnote">Первые 2 недели — не подряд: сначала все подходы первого упражнения, потом второго. Отдых как обычно.</div>`:`<div class="exnote">Суперсет: сделай оба упражнения подряд без отдыха, отдых — после второго. Вес пиши по первому упражнению.</div>`:""}${noviceNote(W,e)}${TECH[e.name]?`<button type="button" class="techbtn" data-tech="${esc(e.name)}">▶ Техника</button>`:""}<div class="exmeta">${meta.map(x=>`<span>${x}</span>`).join("")}</div></div>${scheme(e)}
     ${e.orig?`<div class="swapnote"><b>Вместо «${esc(e.orig)}»</b> — бережнее к ${injWord()}</div>`:""}${isPair?`<div class="pair">${e.block} + ${e.block.replace("1","2")}: делай подряд без отдыха, отдых после второго</div>`:""}${body}</div>`;}
   const st=RAMP_STEPS[t],ph=phaseFor(W,i);
@@ -1062,7 +1090,8 @@ function renderProgram(){
    ${ph?`<div class="phase" style="--pc:${ph.col}"><span class="pchip">${esc(ph.name)} · ${ph.day}-й день цикла</span><p>${esc(ph.adv)}</p></div>`:""}
    <div class="warm"><h4>Сначала разминка · ${isHome()?"5":ph&&ph.key==="ovu"?"15":"10"} минут. Не пропускай</h4><ol>${warmSteps(t).map(x=>`<li><span><b>${x[0]}:</b> ${esc(x[1])}</span></li>`).join("")}</ol></div>
    ${isHome()?`<p class="hint" style="margin:0 0 4px"><b>По кругу:</b> упражнения подряд — работа и отдых по таймеру, как написано у каждого. ${G("Прошёл","Прошла")} все 7 — отдых 1 минута и следующий круг.</p>`:""}${firstTip(W)}${tempoLine(tempos)}<div class="exlist">${rows}</div>
-   <div class="daytot"><span>${isHome()?`Между кругами — 1 минута отдыха. Вся тренировка ≈ ${homeMin(W,t,i)} мин + разминка. Заминка: 3 минуты спокойно походи по дому + растяжка ног, спины и груди. Каждый день: 7 000+ шагов.`:`Вся тренировка ≈ ${gymMin(W,t,i)} мин вместе с разминкой и заминкой. Заминка: 5 минут спокойно на дорожке + растяжка мышц, которые работали.`}</span>${isHome()?"":`<span>${NOV()?"Всего поднято за тренировку":"Тоннаж тренировки"}: <b id="dt_${i}">${fmt(tot)}</b> кг</span>`}</div></details>`;}
+   <div class="daytot"><span>${isHome()?`Между кругами — 1 минута отдыха. Вся тренировка ≈ ${homeMin(W,t,i)} мин + разминка. Заминка: 3 минуты спокойно походи по дому + растяжка ног, спины и груди. Каждый день: 7 000+ шагов.`:`Вся тренировка ≈ ${gymMin(W,t,i)} мин вместе с разминкой и заминкой. Заминка: 5 минут спокойно на дорожке + растяжка мышц, которые работали.`}</span>${isHome()?"":`<span>${NOV()?"Всего поднято за тренировку":"Тоннаж тренировки"}: <b id="dt_${i}">${fmt(tot)}</b> кг</span>`}</div>
+   <button type="button" class="finbtn${finOf(W,i)?" fin":""}" data-fin="${i}">${finOf(W,i)?"✓ Тренировка завершена":"Завершить тренировку"}</button></details>`;}
  $("daysOut").innerHTML=locked(W)?`<div class="lockwrap"><div class="lockblur" aria-hidden="true" inert>${html}</div>${payBox()}</div>`:html;
  $("prevW").disabled=W===0;$("nextW").disabled=W===11;
  renderBars();}
