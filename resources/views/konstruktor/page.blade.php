@@ -262,9 +262,9 @@ details.howto>summary{cursor:pointer;font-weight:700;color:var(--accent)}details
 
 .ob-hero{display:flex;align-items:center;gap:12px;min-height:124px}
 .kb{width:124px;height:124px;flex:none;animation:kbIdle 2.4s ease-in-out infinite;transform-origin:50% 90%}
-.kb .kb-eyes{animation:kbBlink 4s infinite;transform-origin:70px 95px}
+.kb .kb-eyes{animation:kbBlink 4s infinite;transform-origin:70px 42px}
 .kb.jump{animation:kbJump .5s ease-out}
-.kb.flex{animation:kbJump .5s ease-out}.kb.flex .kb-arm-l{animation:kbFlexL .9s ease-in-out 2;transform-origin:34px 86px}.kb.flex .kb-arm-r{animation:kbFlexR .9s ease-in-out 2;transform-origin:106px 86px}
+.kb.flex{animation:kbJump .5s ease-out}.kb.flex .kb-arm-l{animation:kbFlexL .9s ease-in-out 2;transform-origin:50px 78px}.kb.flex .kb-arm-r{animation:kbFlexR .9s ease-in-out 2;transform-origin:90px 78px}
 .ob-say{position:relative;background:var(--accent-soft);color:var(--fg);font-weight:600;font-size:15px;padding:10px 14px;border-radius:14px;line-height:1.35}
 .ob-say:before{content:"";position:absolute;left:-7px;top:50%;margin-top:-7px;border:7px solid transparent;border-right-color:var(--accent-soft);border-left:0}
 .ob-say:empty{visibility:hidden}
@@ -1017,7 +1017,7 @@ function scheme(e){const lu=lowUp(e.reps);
 // Бесплатный доступ: без оплаты открыта только 1-я неделя.
 const FREE=()=>!!(API&&API.paid===false),locked=W=>FREE()&&W>0;
 function payBox(){const tg=window.Telegram?.WebApp;return`<div class="lockov"><div class="lockcard"><b>🔒 Ещё 11 недель уже готовы под тебя</b>
- <p>Веса растут каждую неделю, разгрузки, 3 блока — всё по твоим записям. Плюс видеокурс «Сам себе тренер».</p>
+ <p>Веса растут каждую неделю, разгрузки, 3 блока — всё по твоим записям.</p>
  <a class="btn" id="payBtn" href="${esc(API.payUrl||"#")}" target="_blank" rel="noopener">Открыть всё — ${esc(API.price||"")}</a>
  <p class="hint">${esc(API.priceLine||"")}</p>
  <p class="hint"><b>В Kaspi впиши сумму ${esc(API.price||"")}</b></p>
@@ -1503,25 +1503,27 @@ async function obNext(){const st=obSteps(),s=st[obI],v=$("obV"),err=t=>{const e=
 document.body.insertAdjacentHTML("beforeend",`<div class="ob" id="ob" hidden role="dialog" aria-modal="true" aria-label="Анкета">
  <div class="ob-card"><div class="ob-step" id="obStep"></div><div class="ob-prog"><i id="obBar"></i></div>
  <div class="ob-hero"><svg id="obKb" class="kb" viewBox="0 0 140 140" aria-hidden="true">
-  <defs><radialGradient id="kbBody" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#9DB8FF"/><stop offset=".55" stop-color="#5B86FF"/><stop offset="1" stop-color="#2F55D4"/></radialGradient>
-   <linearGradient id="kbHandle" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8FA9F5"/><stop offset="1" stop-color="#3B5BDB"/></linearGradient></defs>
-  <ellipse cx="70" cy="132" rx="34" ry="5" fill="#000" opacity=".25"/>
-  <ellipse cx="54" cy="125" rx="10" ry="6" fill="#2F55D4" stroke="#16224A" stroke-width="3.5"/><ellipse cx="86" cy="125" rx="10" ry="6" fill="#2F55D4" stroke="#16224A" stroke-width="3.5"/>
-  <g class="kb-arm kb-arm-l"><path d="M34 86 Q18 80 15 64" fill="none" stroke="#16224A" stroke-width="11" stroke-linecap="round"/><path d="M34 86 Q18 80 15 64" fill="none" stroke="#5B86FF" stroke-width="5.5" stroke-linecap="round"/><circle cx="15" cy="60" r="9" fill="#FFD7B0" stroke="#16224A" stroke-width="3.5"/></g>
-  <g class="kb-arm kb-arm-r"><path d="M106 86 Q122 80 125 64" fill="none" stroke="#16224A" stroke-width="11" stroke-linecap="round"/><path d="M106 86 Q122 80 125 64" fill="none" stroke="#5B86FF" stroke-width="5.5" stroke-linecap="round"/><circle cx="125" cy="60" r="9" fill="#FFD7B0" stroke="#16224A" stroke-width="3.5"/></g>
-  <path d="M48 54 V34 Q48 14 70 14 Q92 14 92 34 V54" fill="none" stroke="#16224A" stroke-width="18" stroke-linecap="round"/>
-  <path d="M48 54 V34 Q48 14 70 14 Q92 14 92 34 V54" fill="none" stroke="url(#kbHandle)" stroke-width="10" stroke-linecap="round"/>
-  <path d="M55 30 Q58 22 66 20" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".6"/>
-  <circle cx="70" cy="86" r="42" fill="url(#kbBody)" stroke="#16224A" stroke-width="4"/>
-  <path d="M30 72 Q70 56 110 72 L108 80 Q70 65 32 80 Z" fill="#FF5A5F" stroke="#16224A" stroke-width="3" stroke-linejoin="round"/>
-  <path d="M106 74 l10 -6 l-2 9 z" fill="#FF5A5F" stroke="#16224A" stroke-width="2.5" stroke-linejoin="round"/>
-  <ellipse cx="50" cy="66" rx="9" ry="4" fill="#fff" opacity=".35" transform="rotate(-20 50 66)"/>
-  <path d="M48 84 Q55 80 62 84" fill="none" stroke="#16224A" stroke-width="3" stroke-linecap="round"/><path d="M78 84 Q85 80 92 84" fill="none" stroke="#16224A" stroke-width="3" stroke-linecap="round"/>
-  <g class="kb-eyes"><ellipse cx="55" cy="95" rx="8.5" ry="10" fill="#fff" stroke="#16224A" stroke-width="3"/><ellipse cx="85" cy="95" rx="8.5" ry="10" fill="#fff" stroke="#16224A" stroke-width="3"/>
-   <circle class="kb-pupil" cx="57" cy="97" r="5" fill="#16224A"/><circle class="kb-pupil" cx="87" cy="97" r="5" fill="#16224A"/><circle cx="59" cy="94.5" r="1.8" fill="#fff"/><circle cx="89" cy="94.5" r="1.8" fill="#fff"/></g>
-  <ellipse cx="42" cy="108" rx="6" ry="3.5" fill="#FF8FA3" opacity=".75"/><ellipse cx="98" cy="108" rx="6" ry="3.5" fill="#FF8FA3" opacity=".75"/>
-  <path class="kb-mouth" d="M60 108 Q70 122 80 108 Z" fill="#7A1F35" stroke="#16224A" stroke-width="3" stroke-linejoin="round"/>
-  <path d="M64 113 Q70 120 76 113 Q70 111 64 113 Z" fill="#FF7A90"/>
+  <ellipse cx="70" cy="134" rx="34" ry="4.5" fill="#000" opacity=".18"/>
+  <path d="M90 120 Q122 122 124 100 Q125 88 115 90" fill="none" stroke="#3A3346" stroke-width="12" stroke-linecap="round"/>
+  <path d="M90 120 Q122 122 124 100 Q125 88 115 90" fill="none" stroke="#E9E6EF" stroke-width="7" stroke-linecap="round"/>
+  <circle cx="122" cy="104" r="2.3" fill="#3A3346"/><circle cx="112" cy="118" r="2.3" fill="#3A3346"/>
+  <path d="M55 110 L53 128 Q53 132 58 132 L65 132 L67 112 Z" fill="#E9E6EF" stroke="#3A3346" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M85 110 L87 128 Q87 132 82 132 L75 132 L73 112 Z" fill="#E9E6EF" stroke="#3A3346" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M44 82 Q44 72 56 70 L84 70 Q96 72 96 82 L88 112 Q70 119 52 112 Z" fill="#E9E6EF" stroke="#3A3346" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M58 76 Q64 84 70 78 Q76 84 82 76" fill="none" stroke="#3A3346" stroke-width="2" stroke-linecap="round"/>
+  <path d="M64 91 H76 M64 99 H76 M70 88 V104" stroke="#C9C3D6" stroke-width="2.4" stroke-linecap="round"/>
+  <circle cx="51" cy="96" r="2.2" fill="#3A3346"/><circle cx="89" cy="94" r="2.2" fill="#3A3346"/>
+  <g class="kb-arm kb-arm-l"><path d="M52 78 Q36 82 33 70" fill="none" stroke="#3A3346" stroke-width="16" stroke-linecap="round"/><path d="M33 70 L32 60" stroke="#3A3346" stroke-width="13" stroke-linecap="round"/><path d="M52 78 Q36 82 33 70" fill="none" stroke="#E9E6EF" stroke-width="11" stroke-linecap="round"/><path d="M33 70 L32 60" stroke="#E9E6EF" stroke-width="8" stroke-linecap="round"/><path d="M36 72 Q40 66 46 72" fill="none" stroke="#3A3346" stroke-width="2" stroke-linecap="round"/><circle cx="32" cy="56" r="6.5" fill="#FFFFFF" stroke="#3A3346" stroke-width="2.5"/></g>
+  <g class="kb-arm kb-arm-r"><path d="M88 78 Q104 82 107 70" fill="none" stroke="#3A3346" stroke-width="16" stroke-linecap="round"/><path d="M107 70 L108 60" stroke="#3A3346" stroke-width="13" stroke-linecap="round"/><path d="M88 78 Q104 82 107 70" fill="none" stroke="#E9E6EF" stroke-width="11" stroke-linecap="round"/><path d="M107 70 L108 60" stroke="#E9E6EF" stroke-width="8" stroke-linecap="round"/><path d="M104 72 Q100 66 94 72" fill="none" stroke="#3A3346" stroke-width="2" stroke-linecap="round"/><circle cx="108" cy="56" r="6.5" fill="#FFFFFF" stroke="#3A3346" stroke-width="2.5"/></g>
+  <circle cx="47" cy="20" r="9" fill="#E9E6EF" stroke="#3A3346" stroke-width="2.5"/><circle cx="47" cy="21" r="4.5" fill="#FFB3C1"/>
+  <circle cx="93" cy="20" r="9" fill="#E9E6EF" stroke="#3A3346" stroke-width="2.5"/><circle cx="93" cy="21" r="4.5" fill="#FFB3C1"/>
+  <ellipse cx="70" cy="44" rx="30" ry="27" fill="#E9E6EF" stroke="#3A3346" stroke-width="2.5"/>
+  <circle cx="60" cy="23" r="2.4" fill="#3A3346"/><circle cx="72" cy="21" r="2" fill="#3A3346"/><circle cx="83" cy="25" r="2.4" fill="#3A3346"/><circle cx="45" cy="42" r="2" fill="#3A3346"/><circle cx="95" cy="42" r="2" fill="#3A3346"/>
+  <g class="kb-eyes"><ellipse cx="58" cy="42" rx="6.5" ry="7.5" fill="#2E7D6B"/><ellipse cx="82" cy="42" rx="6.5" ry="7.5" fill="#2E7D6B"/><circle cx="58" cy="43" r="3.2" fill="#3A3346"/><circle cx="82" cy="43" r="3.2" fill="#3A3346"/><circle cx="60.5" cy="39.5" r="2" fill="#fff"/><circle cx="84.5" cy="39.5" r="2" fill="#fff"/></g>
+  <ellipse cx="70" cy="58" rx="12" ry="9" fill="#FFFFFF"/>
+  <path d="M66 52 Q70 50 74 52 Q72 56 70 56 Q68 56 66 52 Z" fill="#FF8FA3"/>
+  <path class="kb-mouth" d="M63 59 Q66.5 64 70 59 Q73.5 64 77 59" fill="none" stroke="#3A3346" stroke-width="2.2" stroke-linecap="round"/>
+  <ellipse cx="49" cy="53" rx="4.5" ry="2.6" fill="#FF8FA3" opacity=".6"/><ellipse cx="91" cy="53" rx="4.5" ry="2.6" fill="#FF8FA3" opacity=".6"/>
  </svg><div class="ob-say" id="obSay"></div></div>
  <div id="obBody" class="ob-body"></div>
  <div class="ob-nav"><button type="button" class="ob-back" id="obBack">Назад</button><button type="button" class="ob-next" id="obNext">Далее</button></div></div></div>`);

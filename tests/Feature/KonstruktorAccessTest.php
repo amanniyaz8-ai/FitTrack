@@ -68,8 +68,9 @@ class KonstruktorAccessTest extends TestCase
         $this->hook($this->msg(555, ['text' => '/start plan']))->assertNoContent();
 
         $m = $this->sent('sendMessage')[0];
-        $this->assertStringContainsString('Сам себе тренер', $m['text']);
-        $this->assertStringContainsString('15 990 ₸', $m['text']);
+        $this->assertStringContainsString('Первая неделя — бесплатно', $m['text']);
+        $this->assertStringContainsString('9 990 ₸', $m['text']);
+        $this->assertStringNotContainsString('15 990', $m['text']);
         $urls = array_column($this->buttons($m), 'url');
         $this->assertContains('https://pay.kaspi.kz/test', $urls);
         $this->assertContains('https://t.me/free_channel', $urls);
@@ -271,16 +272,10 @@ class KonstruktorAccessTest extends TestCase
         $this->assertNotNull($s->fresh()->paid_at);
     }
 
-    public function test_presale_price_then_regular(): void
+    public function test_single_konstruktor_price(): void
     {
-        config(['course.presale_from' => now()->subDay()->toDateTimeString(), 'course.presale_limit' => 2]);
-        CoursePurchase::create(['telegram_id' => 1, 'status' => 'approved', 'decided_at' => now()->subDays(5)]); // старая покупка не считается
         $this->assertSame('9 990 ₸', \App\Services\CoursePrice::text());
-        $this->assertStringContainsString('осталось 2 из 2', \App\Services\CoursePrice::line());
-        CoursePurchase::create(['telegram_id' => 2, 'status' => 'approved', 'decided_at' => now()]);
-        $this->assertStringContainsString('осталось 1 из 2', \App\Services\CoursePrice::line());
-        CoursePurchase::create(['telegram_id' => 3, 'status' => 'approved', 'decided_at' => now()]);
-        $this->assertSame('15 990 ₸', \App\Services\CoursePrice::line());
+        $this->assertSame('9 990 ₸', \App\Services\CoursePrice::line());
     }
 
     public function test_start_shows_free_try_and_approve_unlocks(): void

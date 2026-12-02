@@ -2,41 +2,15 @@
 
 namespace App\Services;
 
-use App\Models\CoursePurchase;
-
 /**
- * Цена курса: первые N оплат после старта акции — по ранней цене, потом обычная.
- * Настройки в .env: COURSE_PRESALE_LIMIT, COURSE_PRESALE_FROM, COURSE_PRICE, COURSE_PRESALE_PRICE.
+ * Цена конструктора — одна, без ранних мест. .env: KONSTRUKTOR_PRICE (по умолчанию 9990),
+ * ссылка Kaspi — COURSE_PAY_URL_PRESALE (на 9 990, если задана) или COURSE_PAY_URL.
  */
 class CoursePrice
 {
-    public static function limit(): int
-    {
-        return (int) config('course.presale_limit');
-    }
-
-    /** Сколько мест по ранней цене осталось. */
-    public static function left(): int
-    {
-        try {
-            $sold = CoursePurchase::where('status', 'approved')
-                ->where('decided_at', '>=', config('course.presale_from'))
-                ->count();
-        } catch (\Throwable $e) {
-            $sold = 0;
-        }
-
-        return max(0, self::limit() - $sold);
-    }
-
-    public static function isPresale(): bool
-    {
-        return self::left() > 0;
-    }
-
     public static function amount(): int
     {
-        return self::isPresale() ? (int) config('course.presale_price') : (int) config('course.price');
+        return (int) config('course.konstruktor_price');
     }
 
     public static function text(): string
@@ -44,23 +18,13 @@ class CoursePrice
         return number_format(self::amount(), 0, '', ' ').' ₸';
     }
 
-    public static function regularText(): string
-    {
-        return number_format((int) config('course.price'), 0, '', ' ').' ₸';
-    }
-
-    /** «9 990 ₸ — осталось 3 из 5 мест, потом 15 990 ₸» или просто «15 990 ₸». */
     public static function line(): string
     {
-        return self::isPresale()
-            ? self::text().' — осталось '.self::left().' из '.self::limit().' мест, потом '.self::regularText()
-            : self::text();
+        return self::text();
     }
 
     public static function payUrl(): string
     {
-        $presale = config('course.pay_url_presale');
-
-        return self::isPresale() && $presale ? $presale : (string) config('telegram.pay_url');
+        return (string) (config('course.pay_url_presale') ?: config('telegram.pay_url'));
     }
 }

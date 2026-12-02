@@ -1,6 +1,8 @@
 <?php
 
 return [
+    // Цена конструктора тренировок (единственный продукт сейчас).
+    'konstruktor_price' => (int) env('KONSTRUKTOR_PRICE', 9990),
     'price' => (int) env('COURSE_PRICE', 15990),
     'presale_price' => (int) env('COURSE_PRESALE_PRICE', 9990),
     'presale_limit' => (int) env('COURSE_PRESALE_LIMIT', 5),
