@@ -3,6 +3,9 @@
 return [
     // Цена конструктора тренировок (единственный продукт сейчас).
     'konstruktor_price' => (int) env('KONSTRUKTOR_PRICE', 9990),
+    // Режим тренера: разовая оплата, клиенты без ограничений. Ссылка Kaspi — TRAINER_PAY_URL (пусто — общая).
+    'trainer_price' => (int) env('TRAINER_PRICE', 15990),
+    'trainer_pay_url' => env('TRAINER_PAY_URL'),
     'price' => (int) env('COURSE_PRICE', 15990),
     'presale_price' => (int) env('COURSE_PRESALE_PRICE', 9990),
     'presale_limit' => (int) env('COURSE_PRESALE_LIMIT', 5),

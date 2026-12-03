@@ -293,11 +293,14 @@ details.howto>summary{cursor:pointer;font-weight:700;color:var(--accent)}details
 </head><body>
 @endverbatim
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<script>window.TP_API = {!! json_encode(['state' => $profile ? $profile->state : $student->state, 'uid' => $student->id.($profile ? '-p'.$profile->id : ''), 'saveUrl' => route('konstruktor.state', $profile ? ['p' => $profile->id] : []), 'client' => $profile?->name, 'csrfUrl' => route('konstruktor.csrf'), 'dlMark' => route('konstruktor.downloaded'), 'browserLink' => route('konstruktor.browserLink'), 'sendFile' => route('konstruktor.sendFile'), 'csrf' => csrf_token(), 'paid' => $student->isPaid(), 'price' => \App\Services\CoursePrice::text(), 'priceLine' => \App\Services\CoursePrice::line(), 'payUrl' => \App\Services\CoursePrice::payUrl(), 'bot' => 'https://t.me/'.ltrim((string) (config('telegram.bot_username') ?: 'samsebetrener_kz_bot'), '@')], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) !!};</script>
+<script>window.TP_API = {!! json_encode(['state' => $profile ? $profile->state : $student->state, 'uid' => $student->id.($profile ? '-p'.$profile->id : ''), 'saveUrl' => route('konstruktor.state', $coached ? ['c' => 1] : ($profile ? ['p' => $profile->id] : [])), 'client' => $coached ? null : $profile?->name, 'csrfUrl' => route('konstruktor.csrf'), 'dlMark' => route('konstruktor.downloaded'), 'browserLink' => route('konstruktor.browserLink'), 'sendFile' => route('konstruktor.sendFile'), 'csrf' => csrf_token(), 'paid' => $student->isPaid() || (bool) $coached, 'price' => \App\Services\CoursePrice::text(), 'priceLine' => \App\Services\CoursePrice::line(), 'payUrl' => \App\Services\CoursePrice::payUrl(), 'bot' => 'https://t.me/'.ltrim((string) (config('telegram.bot_username') ?: 'samsebetrener_kz_bot'), '@')], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) !!};</script>
 <form id="logoutForm" method="POST" action="{{ route('konstruktor.logout') }}" style="position:fixed;right:max(12px,env(safe-area-inset-right,0px));bottom:max(12px,env(safe-area-inset-bottom,0px));z-index:20;margin:0">
     @csrf
     <button type="submit" style="font:600 12px system-ui,sans-serif;padding:6px 12px;border-radius:999px;border:1px solid #D3D8E1;background:#fff;color:#5B6474;cursor:pointer">Выйти{{ $student->first_name ? ' · '.e($student->first_name) : '' }}</button>
 </form>
+@if($coached)
+<div class="cbar" style="border-color:#16A34A">👨‍🏫 Программа от тренера {{ $coached->student?->first_name ?: '' }} — вписывай веса, тренер их видит</div>
+@endif
 @if($student->isTrainer())
 <div class="cbar">
   <form method="GET" action="{{ route('konstruktor.show') }}" class="cpick">
@@ -312,6 +315,16 @@ details.howto>summary{cursor:pointer;font-weight:700;color:var(--accent)}details
     <input id="cName" name="name" maxlength="60" placeholder="Имя клиента" required><button type="submit">Добавить</button>
   </form>
   @if($profile)
+  <button type="button" class="csend" id="cSend" data-url="{{ route('konstruktor.profiles.invite', $profile->id) }}">📨 Отправить клиенту</button>
+  <div id="cLink" class="clink" hidden></div>
+  <script>document.getElementById('cSend').addEventListener('click',async function(){const b=this;b.disabled=true;
+   try{const r=await fetch(b.dataset.url,{method:'POST',credentials:'same-origin',headers:{'Accept':'application/json','X-CSRF-TOKEN':'{{ csrf_token() }}'}});const j=await r.json();
+    const box=document.getElementById('cLink');const share='https://t.me/share/url?url='+encodeURIComponent(j.url)+'&text='+encodeURIComponent('Твоя программа тренировок 💪');
+    box.innerHTML='<p>Ссылка для «{{ e($profile->name) }}» (сработает один раз):</p><input readonly value="'+j.url+'" onclick="this.select()"><a class="cshare" href="'+share+'" target="_blank" rel="noopener">Переслать в Telegram</a>';box.hidden=false;
+    try{navigator.clipboard.writeText(j.url)}catch(e){}}catch(e){alert('Не получилось — проверь интернет');}b.disabled=false;});</script>
+  @endif
+  @if($profile && $profile->client_student_id)<span class="cok">✓ клиент подключён</span>@endif
+  @if($profile)
   <form method="POST" action="{{ route('konstruktor.profiles.delete', $profile->id) }}" onsubmit="return confirm('Удалить клиента «{{ $profile->name }}» со всеми записями? Вернуть будет нельзя.')">@csrf @method('DELETE')
     <button type="submit" class="cdel">Удалить клиента</button>
   </form>
@@ -320,7 +333,8 @@ details.howto>summary{cursor:pointer;font-weight:700;color:var(--accent)}details
 <style>.cbar{max-width:880px;margin:10px auto 0;padding:10px 14px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;background:var(--surface,#fff);border:2px solid #1E4FD8;border-radius:14px;font:600 14px system-ui,sans-serif;color:var(--fg,#111)}
 .cpick{display:flex;gap:8px;align-items:center;flex:1 1 240px}.cbar select,.cbar input{font:600 15px system-ui,sans-serif;padding:8px 10px;border-radius:10px;border:1px solid #9aa3b2;background:transparent;color:inherit;flex:1;min-width:0}
 .cbar select option{color:#111}.cadd{display:flex;gap:8px;flex:1 1 240px}.cbar button{font:600 14px system-ui,sans-serif;padding:8px 12px;border-radius:10px;border:0;background:#1E4FD8;color:#fff;cursor:pointer}.cbar .cdel{background:transparent;color:#B3261E;border:1px solid #B3261E}
-@media (max-width:520px){.cbar{margin:8px 12px 0}}</style>
+@media (max-width:520px){.cbar{margin:8px 12px 0}}
+.cbar .csend{background:#16A34A}.clink{flex:1 1 100%;display:grid;gap:6px}.clink p{margin:0;font-weight:600}.clink input{font:500 13px system-ui,sans-serif}.cshare{display:inline-block;text-align:center;padding:9px 12px;border-radius:10px;background:#229ED9;color:#fff;text-decoration:none}.cok{color:#16A34A;font-size:13px}</style>
 @endif
 @verbatim
 

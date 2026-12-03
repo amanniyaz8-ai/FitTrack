@@ -39,6 +39,7 @@ class TelegramWebhookController extends Controller
             '{support}' => config('telegram.support_contact'),
             '{presale_price}' => config('bot_texts.presale_price'),
             '{start_date}' => config('bot_texts.start_date'),
+            '{trainer_price}' => number_format((int) config('course.trainer_price'), 0, '', ' ').' ₸',
         ]);
     }
 
@@ -55,7 +56,34 @@ class TelegramWebhookController extends Controller
             [['text' => $this->t('btn_pay'), 'url' => CoursePrice::payUrl()]],
             [['text' => $this->t('btn_paid'), 'callback_data' => 'paid']],
             [['text' => $this->t('btn_free_channel'), 'url' => config('telegram.public_channel_url')]],
+            [['text' => $this->t('btn_trainer'), 'callback_data' => 'trainer']],
         ]);
+    }
+
+    private function trainerMenu(int $chatId): void
+    {
+        $this->tg->sendMessage($chatId, $this->t('trainer'), [
+            [['text' => $this->t('btn_trainer_pay'), 'url' => (string) (config('course.trainer_pay_url') ?: config('telegram.pay_url'))]],
+            [['text' => $this->t('btn_paid'), 'callback_data' => 'paid_tr']],
+        ]);
+    }
+
+    /** Ученик тренера: /start c_<token> — привязываем к программе, которую тренер ему составил. */
+    private function linkClient(array $from, int $chatId, string $token): void
+    {
+        $p = \App\Models\KonstruktorProfile::where('invite_token', $token)->first();
+        if (! $p) {
+            $this->tg->sendMessage($chatId, $this->t('client_link_bad'));
+            return;
+        }
+        $st = $this->upsertStudent($from);
+        $p->update(['client_student_id' => $st->id, 'invite_token' => null]);
+        $this->tg->setMenuButton(route('konstruktor.app'), $chatId);
+        $trainer = $p->student?->first_name ?: 'Твой тренер';
+        $this->tg->sendMessage($chatId, strtr($this->t('client_linked'), ['{trainer}' => $trainer]), [[$this->appButton()]]);
+        if ($p->student?->telegram_id) {
+            $this->tg->sendMessage((int) $p->student->telegram_id, "✅ {$p->name} открыл(а) программу по твоей ссылке.");
+        }
     }
 
     private function onMessage(array $msg): void
@@ -74,6 +102,16 @@ class TelegramWebhookController extends Controller
 
         if ($receipt) {
             $this->onReceipt($from, $chatId, $receipt[0], $receipt[1]);
+            return;
+        }
+
+        $text = trim((string) ($msg['text'] ?? ''));
+        if (preg_match('/^\/start c_([A-Za-z0-9]{16,40})$/', $text, $mm)) {
+            $this->linkClient($from, $chatId, $mm[1]);
+            return;
+        }
+        if ($text === '/trainer' || $text === '/start trainer') {
+            $this->trainerMenu($chatId);
             return;
         }
 
@@ -115,6 +153,7 @@ class TelegramWebhookController extends Controller
                 [$this->appButton()],
                 [['text' => $this->t('btn_weigh'), 'callback_data' => 'weigh']],
                 [['text' => $this->t('btn_login_link'), 'callback_data' => 'login']],
+                [['text' => $this->t('btn_trainer'), 'callback_data' => 'trainer']],
             ]);
             return;
         }
@@ -135,7 +174,7 @@ class TelegramWebhookController extends Controller
         ])->save();
 
         $who = trim(($from['first_name'] ?? '').' '.($from['last_name'] ?? ''));
-        $caption = "Новая оплата #{$p->id}\n{$who}".(isset($from['username']) ? " @{$from['username']}" : '')."\nTelegram ID: {$from['id']}";
+        $caption = 'Новая оплата #'.$p->id.(($p->kind ?? '') === 'trainer' ? ' · ТРЕНЕР '.number_format((int) config('course.trainer_price'), 0, '', ' ').' ₸' : '')."\n{$who}".(isset($from['username']) ? " @{$from['username']}" : '')."\nTelegram ID: {$from['id']}";
 
         if (config('telegram.admin_id')) {
             $this->tg->sendReceipt(config('telegram.admin_id'), $type, $fileId, $caption, [[
@@ -153,8 +192,22 @@ class TelegramWebhookController extends Controller
         $uid = (int) data_get($cb, 'from.id');
         $chatId = (int) data_get($cb, 'message.chat.id', $uid);
 
-        if ($data === 'paid') {
+        if ($data === 'trainer') {
             $this->tg->answerCallback($cb['id']);
+            $this->trainerMenu($chatId);
+            return;
+        }
+
+        if ($data === 'paid' || $data === 'paid_tr') {
+            $this->tg->answerCallback($cb['id']);
+            // Запоминаем, за что платят: чек придёт следующим сообщением.
+            $p = CoursePurchase::where('telegram_id', $uid)->where('status', 'pending')->latest()->first()
+                ?? new CoursePurchase(['telegram_id' => $uid, 'status' => 'pending']);
+            $p->kind = $data === 'paid_tr' ? 'trainer' : 'konstruktor';
+            try {
+                $p->save();
+            } catch (\Throwable $e) {
+            }
             $this->tg->sendMessage($chatId, $this->t('send_receipt'));
             return;
         }
@@ -190,7 +243,15 @@ class TelegramWebhookController extends Controller
             $msgId = (int) data_get($cb, 'message.message_id');
             $oldCaption = (string) data_get($cb, 'message.caption', "Оплата #{$p->id}");
 
-            if ($m[1] === 'ap') {
+            if ($m[1] === 'ap' && ($p->kind ?? '') === 'trainer') {
+                $p->update(['status' => 'approved', 'decided_at' => now()]);
+                $st = Student::firstOrCreate(['telegram_id' => (int) $p->telegram_id], ['telegram_username' => $p->telegram_username, 'first_name' => $p->first_name]);
+                $st->forceFill(['is_trainer' => true, 'paid_at' => $st->paid_at ?? now()])->save();
+                $this->tg->setMenuButton(route('konstruktor.app'), (int) $p->telegram_id);
+                $this->tg->sendMessage($p->telegram_id, $this->t('trainer_approved'), [[$this->appButton()]]);
+                $this->tg->editCaption($chatId, $msgId, $oldCaption."\n\n✅ Подтверждено, режим тренера включён");
+                $this->tg->answerCallback($cb['id'], 'Режим тренера включён');
+            } elseif ($m[1] === 'ap') {
                 $link = $this->tg->createPersonalInvite("Оплата #{$p->id}");
                 if (! $link) {
                     $this->tg->answerCallback($cb['id'], 'Не смог создать приглашение — проверь, что бот админ канала');

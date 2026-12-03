@@ -424,4 +424,48 @@ class KonstruktorAccessTest extends TestCase
         $this->delete('/konstruktor/profiles/'.$p->id)->assertRedirect();
         $this->assertSame(0, $t->profiles()->count());
     }
+
+    public function test_trainer_buys_once_and_sends_program_to_client(): void
+    {
+        $this->fakeTelegram('left');
+        // тренер: «Я тренер» → «Я оплатил» → чек
+        $this->hook($this->cb(600, 'trainer'));
+        $this->assertStringContainsString('15 990 ₸', collect($this->sent('sendMessage'))->last()['text']);
+        $this->hook($this->cb(600, 'paid_tr'));
+        $this->hook($this->msg(600, ['photo' => [['file_id' => 'r1']]]));
+        $p = CoursePurchase::first();
+        $this->assertSame('trainer', $p->kind);
+        $this->assertStringContainsString('ТРЕНЕР', $this->sent('sendPhoto')[0]['caption']);
+
+        $this->hook($this->cb(self::ADMIN, "ap:{$p->id}", ['caption' => 'x']));
+        $t = Student::where('telegram_id', 600)->first();
+        $this->assertTrue($t->isTrainer());
+        $this->assertNotNull($t->paid_at);
+        $this->assertCount(0, $this->sent('createChatInviteLink'));
+
+        // тренер создаёт клиента и ссылку
+        $this->withSession(['konstruktor_student_id' => $t->id]);
+        $this->post('/konstruktor/profiles', ['name' => 'Дана']);
+        $pr = $t->profiles()->first();
+        $this->putJson('/konstruktor/state?p='.$pr->id, ['S' => ['goal' => 'Жиросжигание'], 'savedAt' => 5])->assertNoContent();
+        $url = $this->postJson('/konstruktor/profiles/'.$pr->id.'/invite')->assertOk()->json('url');
+        $this->assertMatchesRegularExpression('~start=c_[A-Za-z0-9]{24}$~', $url);
+        $token = substr($url, strpos($url, 'c_') + 2);
+
+        // клиент открывает ссылку в боте
+        $this->hook($this->msg(700, ['text' => '/start c_'.$token]));
+        $c = Student::where('telegram_id', 700)->first();
+        $this->assertSame($c->id, $pr->fresh()->client_student_id);
+        $this->assertNull($pr->fresh()->invite_token);
+        $this->hook($this->msg(701, ['text' => '/start c_'.$token]));
+        $this->assertStringContainsString('уже использована', collect($this->sent('sendMessage'))->last()['text']);
+
+        // клиент видит программу тренера, всё открыто, его веса пишутся в профиль тренера
+        $this->withSession(['konstruktor_student_id' => $c->id]);
+        $this->get('/konstruktor')->assertOk()->assertSee('Программа от тренера')->assertSee('Жиросжигание', false);
+        $this->putJson('/konstruktor/state?c=1', ['S' => ['goal' => 'Жиросжигание', 'log' => ['x' => ['sets' => [['w' => 20, 'r' => 10]]]]], 'savedAt' => 9])->assertNoContent();
+        $this->assertSame(20, $pr->fresh()->state['S']['log']['x']['sets'][0]['w']);
+        $this->assertNull($c->fresh()->state);
+        $this->postJson('/konstruktor/profiles/'.$pr->id.'/invite')->assertForbidden();
+    }
 }

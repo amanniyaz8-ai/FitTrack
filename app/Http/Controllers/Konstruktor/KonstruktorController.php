@@ -25,10 +25,12 @@ class KonstruktorController extends Controller
         if ($request->filled('p') && ! $profile) {
             return redirect()->route('konstruktor.show');
         }
+        $coached = $profile ? null : $this->coachedProfile($student);
 
         return view('konstruktor.page', [
             'student' => $student,
-            'profile' => $profile,
+            'profile' => $profile ?? $coached,
+            'coached' => $coached,
             'profiles' => $student->isTrainer() ? $student->profiles()->get(['id', 'name']) : collect(),
         ]);
     }
@@ -125,6 +127,12 @@ class KonstruktorController extends Controller
         $profile = $this->profileFrom($request, $student);
         if ($request->filled('p') && ! $profile) {
             return response()->json(['error' => 'no_profile'], 404);
+        }
+        if ($request->boolean('c')) {
+            $profile = $this->coachedProfile($student);
+            if (! $profile) {
+                return response()->json(['error' => 'no_profile'], 404);
+            }
         }
         $raw = $request->getContent();
 
@@ -259,6 +267,24 @@ class KonstruktorController extends Controller
         }
 
         return $student->profiles()->whereKey((int) $request->input('p'))->first();
+    }
+
+    /** Ученик тренера: программа, которую тренер ему отправил (последняя). */
+    private function coachedProfile(Student $student): ?KonstruktorProfile
+    {
+        return KonstruktorProfile::where('client_student_id', $student->id)->latest('updated_at')->first();
+    }
+
+    /** Ссылка для клиента: t.me/<бот>?start=c_<token>, одноразовая. */
+    public function inviteProfile(Request $request, int $id)
+    {
+        $student = $request->attributes->get('student');
+        abort_unless($student->isTrainer(), 403);
+        $p = $student->profiles()->whereKey($id)->firstOrFail();
+        $p->update(['invite_token' => \Illuminate\Support\Str::random(24)]);
+        $bot = ltrim((string) (config('telegram.bot_username') ?: 'samsebetrener_kz_bot'), '@');
+
+        return response()->json(['url' => "https://t.me/{$bot}?start=c_{$p->invite_token}"]);
     }
 
     public function addProfile(Request $request)
